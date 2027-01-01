@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haltestelle</title>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header>
+  <h1 data-t="title">Haltestellen-Anzeige</h1><small id="info">…</small>
+  <canvas id="screen" width="250" height="122" aria-label="Vorschau des Displays"></canvas>
+</header>
+<main>
+<section class="demo-only">
+  <b data-t="demoHead">Vorschau ohne Gerät</b><br><small data-t="demoText">Beispieldaten. Einstellen, ansehen und dann an dein Gerät im selben WLAN übertragen.</small>
+  <button class="w" id="applyBtn" data-t="toDevice">Auf mein Gerät übertragen</button>
+</section>
+
+<div class="tab on" id="tab-setup">
+  <details open class="device-only"><summary data-t="stop">Haltestelle</summary>
+    <label data-t="stopName">Name der Haltestelle</label><input id="q" enterkeyhint="search" autocomplete="off" placeholder="Albertplatz">
+    <button class="w" id="searchBtn" data-t="search">Haltestelle suchen</button>
+    <div id="hits"></div><p id="current"></p></details>
+  <details open><summary data-t="linesModes">Linien und Verkehrsmittel</summary>
+    <div id="quick"></div><div id="modebox" class="chips"></div>
+    <label data-t="linesHint">Einzelne Linien (Haken weg = nicht zeigen)</label><div id="lines"></div>
+    <button id="filterBtn" class="device-only" data-t="saveFilter">Filter speichern</button>
+    <button id="reloadBtn" class="g device-only" data-t="reload">Neu laden</button></details>
+  <details open><summary data-t="walkHead">Fußweg und Takt</summary>
+    <label><span data-t="walk">Fußweg zur Haltestelle</span>: <output id="walkOut">0</output> min</label><input id="walk" type="range" min="0" max="30">
+    <label data-t="refresh">Aktualisieren alle (Sekunden)</label><input id="refresh" type="number" min="30" max="900">
+    <label data-t="night">Nachtpause von / bis (Stunde, -1 = aus)</label>
+    <div style="display:flex;gap:8px"><input id="nfrom" type="number" min="-1" max="23"><input id="nto" type="number" min="-1" max="23"></div></details>
+</div>
+
+<div class="tab" id="tab-design">
+  <details open><summary data-t="display">Anzeige</summary>
+    <label data-t="font">Schrift</label><select id="big"><option value="1" data-t="fontBig">groß</option><option value="0" data-t="fontSmall">klein, mehr Zeilen</option></select>
+    <label data-t="clock">Zeitanzeige</label><select id="clock"><option value="1" data-t="clockTime">Uhrzeit (spart Akku)</option><option value="0" data-t="clockMin">in Minuten</option></select>
+    <label data-t="marks">Hinweiszeichen (~ = ohne Live-Daten)</label><select id="marks"><option value="1" data-t="show">zeigen</option><option value="0" data-t="omit">weglassen</option></select>
+    <label data-t="cancel">Ausgefallene Fahrten</label><select id="cancel"><option value="1" data-t="showX">mit X zeigen</option><option value="0" data-t="omit">weglassen</option></select>
+    <label data-t="deviceLang">Sprache auf dem Display</label><select id="lang"><option value="0">Deutsch</option><option value="1">English</option></select></details>
+  <details open><summary data-t="appLook">Aussehen dieser App</summary>
+    <label data-t="theme">Farben</label><select id="theme"><option value="dark">Dark Anthracite</option><option value="paper">Paperwhite</option><option value="transit">Transit Signal</option></select>
+    <label data-t="appLang">Sprache der App</label><select id="appLang"><option value="0">Deutsch</option><option value="1">English</option></select></details>
+</div>
+
+<div class="tab" id="tab-device">
+  <details open><summary data-t="power">Energie</summary>
+    <label data-t="supply">Stromversorgung</label><select id="profile"><option value="1">Li-Ion / LiPo</option><option value="0" data-t="usb">Netzteil (USB)</option><option value="2">3 x NiMH</option><option value="3">2 x NiMH</option><option value="4">3 x Alkali</option><option value="5">2 x Alkali</option><option value="6">LiFePO4</option></select>
+    <label data-t="deep">Stromsparen (Tiefschlaf)</label><select id="sleep"><option value="1" data-t="deepOn">an (Akkubetrieb)</option><option value="0" data-t="deepOff">aus (nur am Netzteil)</option></select>
+    <label class="device-only" data-t="batcal">Akku-Korrekturfaktor</label><input id="batcal" class="device-only" type="number" step="0.01" min="0.8" max="1.2"></details>
+  <details class="device-only"><summary>WLAN</summary>
+    <button class="g w" id="scanbtn" data-t="scan">Netze suchen</button>
+    <label data-t="network">Netzwerk (nur 2,4 GHz)</label><select id="ssid"></select>
+    <div id="otherbox" hidden><label data-t="netName">Name des Netzwerks</label><input id="ssidm" autocapitalize="off" autocomplete="off"></div>
+    <label data-t="password">Passwort</label><input id="wpw" type="password" autocomplete="off" autocapitalize="off">
+    <label class="check"><input type="checkbox" id="showPw"><span data-t="showPw">Passwort anzeigen</span></label>
+    <button class="w" id="wifiBtn" data-t="saveWifi">WLAN speichern und verbinden</button></details>
+  <details class="device-only"><summary data-t="access">Zugang und Bildschirm</summary>
+    <label data-t="webpw">Passwort für diese Seite (leer = unverändert, "-" = entfernen)</label><input id="webpw" type="password" autocomplete="new-password">
+    <label data-t="webmin">Web-Oberfläche bleibt an (Minuten)</label><input id="webmin" type="number" min="1" max="30">
+    <label data-t="panel">Bildschirm-Typ (bei leerem oder gestreiftem Bild wechseln)</label><select id="panel"></select></details>
+</div>
+
+<div class="tab" id="tab-system">
+  <details open class="device-only"><summary>Update</summary>
+    <label data-t="auto">Einmal am Tag selbst aktualisieren</label><select id="autoupd"><option value="1" data-t="on">an</option><option value="0" data-t="off">aus</option></select>
+    <button class="w" id="checkBtn" data-t="checkNow">Jetzt nachsehen</button>
+    <label data-t="file">Oder Datei haltestelle.bin auswählen</label><input id="fw" type="file" accept=".bin">
+    <button class="g" id="uploadBtn" data-t="upload">Datei aufspielen</button>
+    <label data-t="back">Zurück zu einer anderen Version</label>
+    <button class="g w" id="backbtn" disabled>…</button>
+    <select id="version"></select><button class="g" id="installBtn" data-t="install">Diese Version installieren</button>
+    <label data-t="repo">Update-Quelle (GitHub name/projekt)</label><input id="ghrepo" autocapitalize="off"></details>
+  <details open><summary data-t="backup">Sichern und zurücksetzen</summary>
+    <button class="g" id="exportBtn" data-t="export">Einstellungen sichern</button>
+    <label data-t="import">Gesicherte Datei laden</label><input id="importFile" type="file" accept=".json,application/json">
+    <button class="g device-only" id="sleepBtn" data-t="sleepNow">Jetzt schlafen</button>
+    <button class="g device-only" id="resetBtn" data-t="factory">Werkseinstellungen</button></details>
+</div>
+
+<button class="w device-only" id="saveBtn" data-t="save">Einstellungen speichern</button>
+</main>
+<nav>
+  <button class="on" data-tab="setup" data-t="tabSetup">Setup</button>
+  <button data-tab="design" data-t="tabDesign">Design</button>
+  <button data-tab="device" data-t="tabDevice">Gerät</button>
+  <button data-tab="system">System</button>
+</nav>
+<div id="msg"></div>
+<script src="preview.js"></script>
+<script src="app.js"></script>
+</body></html>
