@@ -1,0 +1,19 @@
+HALTESTELLEN-ANZEIGE 4.0  -  Testfassung, noch auf keinem Geraet erprobt!
+
+WEG 1 (am einfachsten): INSTALLIEREN.bat doppelklicken und den Fragen folgen.
+
+WEG 2 (ohne Installation): index.html auf einen Webserver mit https legen
+(oder lokal ueber http://localhost oeffnen) und in Chrome/Edge den Knopf druecken.
+Ein Doppelklick auf die Datei reicht NICHT.
+
+Vor dem ersten Mal auf dem Heltec: eine Sicherung des alten Stands behalten.
+
+Nach dem Aufspielen:
+ 1. Mit dem Handy ins WLAN "Haltestelle-Setup" gehen
+ 2. http://192.168.4.1 oeffnen, WLAN waehlen und speichern
+ 3. Adresse vom Bildschirm im Browser oeffnen und Haltestelle suchen
+
+Zurueck zur alten Version: auf der Web-Seite unter Update.
+
+Bleibt der Bildschirm leer oder gestreift: auf der Web-Seite unter
+Einstellungen den Bildschirm-Typ wechseln.
