@@ -6,7 +6,7 @@ body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--
 header{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--line)}
 header h1{font-size:17px;margin:0}
 small{color:var(--muted)}
-#screen{display:block;width:100%;max-width:520px;max-height:30vh;object-fit:contain;image-rendering:pixelated;margin:6px auto 0;border:6px solid #20242b;border-radius:10px;background:#EDEBE4}
+#screen{display:block;box-sizing:content-box;max-width:calc(100% - 12px);image-rendering:pixelated;margin:6px auto 0;border:6px solid #20242b;border-radius:10px;background:#EDEBE4}
 main{max-width:560px;margin:0 auto;padding:4px 12px 84px}
 .tab{display:none}.tab.on{display:block}
 details,section{background:var(--card);border-radius:14px;margin:12px 0;padding:0 14px}
@@ -37,6 +37,5 @@ nav button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
   nav button{flex:0}
   main{grid-column:2;grid-row:1;width:100%;padding-bottom:24px}
   header{grid-column:3;grid-row:1;border-bottom:0;padding:16px}
-  #screen{max-height:70vh}
   #msg{bottom:16px}
 }

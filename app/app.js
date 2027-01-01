@@ -3,15 +3,15 @@
 const $ = id => document.getElementById(id);
 
 // Nur diese Werte duerfen per Link oder Datei uebernommen werden (keine Passwoerter, kein WLAN, keine Update-Quelle)
-const PORTABLE = ['walk', 'refresh', 'clock', 'big', 'marks', 'cancel', 'modes', 'lang', 'profile', 'sleep', 'nfrom', 'nto'];
-const FIELDS = ['walk', 'refresh', 'clock', 'big', 'sleep', 'nfrom', 'nto', 'panel', 'webmin', 'batcal', 'ghrepo', 'autoupd', 'marks', 'cancel', 'lang', 'profile'];
+const PORTABLE = ['walk', 'refresh', 'clock', 'big', 'skin', 'face', 'rows', 'marks', 'cancel', 'modes', 'lang', 'profile', 'sleep', 'nfrom', 'nto'];
+const FIELDS = ['walk', 'refresh', 'clock', 'big', 'skin', 'face', 'rows', 'amb', 'ambpin', 'ambn', 'ambbr', 'ambbuf', 'ambcol', 'sleep', 'nfrom', 'nto', 'panel', 'webmin', 'batcal', 'ghrepo', 'autoupd', 'marks', 'cancel', 'lang', 'profile'];
 
 // Deutsch steht im HTML, hier nur Englisch
 const EN = {
   title: 'Bus stop display', demoHead: 'Preview without a device', demoText: 'Sample data. Adjust, look, then send it to your device on the same Wi-Fi.', toDevice: 'Send to my device',
   stop: 'Stop', stopName: 'Name of the stop', search: 'Find stop', linesModes: 'Lines and transport types', linesHint: 'Single lines (unchecked = hidden)', saveFilter: 'Save filter', reload: 'Reload',
   walkHead: 'Walking time and interval', walk: 'Walk to the stop', refresh: 'Refresh every (seconds)', night: 'Night pause from / to (hour, -1 = off)',
-  display: 'Display', font: 'Font', fontBig: 'large', fontSmall: 'small, more rows', clock: 'Time format', clockTime: 'clock time (saves battery)', clockMin: 'minutes left', marks: 'Marks (~ = no live data)', show: 'show', omit: 'hide', cancel: 'Cancelled trips', showX: 'show with X', deviceLang: 'Language on the display',
+  display: 'Display', rows: 'Rows on the display', rowsAuto: 'automatic', off: 'off', ambHint: 'Connect LEDs only to 5 V, GND and one free pin. On battery they light only briefly.', ambPin: 'Pin for the data line', ambMode: 'Mode', ambStatic: 'one colour', ambTraffic: 'traffic light (when to leave)', ambColor: 'Colour (for "one colour")', warm: 'warm white', blue: 'blue', red: 'red', ambCount: 'Number of LEDs (1 to 24)', ambBright: 'Brightness in percent', ambBuffer: 'Buffer on top of walking time (minutes)', skin: 'Design', skinDark: 'Dark', skinDual: 'Two stops', face: 'Typeface', faceNarrow: 'Condensed', faceLarge: 'Easy to read', slot1: 'first stop', slot2: 'second stop (bottom)', font: 'Font size (designs Standard and Dark)', fontBig: 'large', fontSmall: 'small, more rows', clock: 'Time format', clockTime: 'clock time (saves battery)', clockMin: 'minutes left', marks: 'Marks (~ = no live data)', show: 'show', omit: 'hide', cancel: 'Cancelled trips', showX: 'show with X', deviceLang: 'Language on the display',
   appLook: 'Look of this app', theme: 'Colours', appLang: 'Language of the app',
   power: 'Power', supply: 'Power supply', usb: 'Mains (USB)', deep: 'Power saving (deep sleep)', deepOn: 'on (battery)', deepOff: 'off (mains only)', batcal: 'Battery correction factor',
   scan: 'Scan networks', network: 'Network (2.4 GHz only)', netName: 'Network name', password: 'Password', showPw: 'Show password', saveWifi: 'Save Wi-Fi and connect',
@@ -31,11 +31,11 @@ const WORDS = {
 };
 // Beispiel aus dem Lastenheft
 const DEMO = {
-  state: { board: 'Vorschau', w: 250, h: 122, pct: 76, stopName: 'Pirna Bahnhof', walk: 0, refresh: 60, clock: 1, big: 1, marks: 1, cancel: 1, modes: 63, lang: 0, profile: 1, sleep: 1, nfrom: -1, nto: -1 },
+  state: { board: 'Vorschau', w: 250, h: 122, pct: 76, stopName: 'Pirna Bahnhof', walk: 0, refresh: 60, clock: 1, big: 1, skin: 0, face: 0, rows: 0, marks: 1, cancel: 1, modes: 63, lang: 0, profile: 1, sleep: 1, nfrom: -1, nto: -1 },
   items: [['S1', 'Schöna', 4, 0, 2], ['204', 'Liebethal', 7, 2, 1], ['S1', 'Dresden Hbf', 12, 0, 2], ['RE20', 'Litoměřice', 18, 0, 3], ['204', 'Liebethal', 37, 0, 1]]
 };
 
-let ui = 0, demo = false, dev = null, items = [], hidden = new Set(), depsLoaded = false, saved = '', timer, searchNo = 0, searchTimer;
+let ui = 0, demo = false, dev = null, items = [], items2 = [], hidden2 = new Set(), hidden = new Set(), depsLoaded = false, saved = '', timer, searchNo = 0, searchTimer;
 const word = k => WORDS[k][ui];
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const on = (id, type, fn) => $(id).addEventListener(type, fn);
@@ -56,7 +56,8 @@ function preview() {
   const t = new Date();
   Preview.draw($('screen'), {
     w: dev.w || 250, h: dev.h || 122, pct: dev.pct, stop: dev.stopName || '', items, hidden,
-    now: t.toTimeString().slice(0, 5), walk: +$('walk').value, clock: $('clock').value === '1', big: $('big').value === '1',
+    skin: +$('skin').value, face: +$('face').value, stop2: dev.stop2Name || '', items2, hidden2,
+    now: t.toTimeString().slice(0, 5), walk: +$('walk').value, clock: $('clock').value === '1', big: $('big').value === '1', maxRows: +$('rows').value,
     marks: $('marks').value === '1', cancel: $('cancel').value === '1', modes: modeMask(), lang: +$('lang').value,
     footer: demo || !dev.ip ? 'haltestelle.local' : `Web: ${dev.ip}  haltestelle.local`
   });
@@ -80,6 +81,11 @@ async function state() {
   $('info').textContent = `${dev.board} · ${word('battery')} ${dev.pct < 0 ? '?' : dev.pct + ' %'} · ${dev.ip} · ${dev.version}`;
   $('current').textContent = dev.stopName ? word('current') + `${dev.stopName} ${dev.city}` : word('noStop');
   $('panel').replaceChildren(...dev.panels.map((n, i) => { const o = el('option', n); o.value = i; return o; }));
+  for (const e of document.querySelectorAll('.big-only')) e.hidden = !(dev.h >= 200);
+  $('current2').textContent = dev.h >= 200 && dev.stop2Name ? '2: ' + dev.stop2Name : '';
+  const pins = dev.ambPins || [];
+  $('ambbox').hidden = !pins.length;
+  $('ambpin').replaceChildren(...[-1, ...pins].map(n => { const o = el('option', n < 0 ? (ui ? 'not connected' : 'nicht angeschlossen') : 'IO' + n); o.value = n; return o; }));
   setValues(dev);
   saved = dev.ssid;
   if (!$('ssid').options.length) nets([]);
@@ -117,6 +123,12 @@ async function loadDeps() {
     depsLoaded = true;
     showLines();
     preview();
+    if (dev.h >= 200 && dev.stop2Name) {
+      const k = await get('/api/departures?slot=2');
+      items2 = k.items;
+      hidden2 = new Set(k.hidden);
+      preview();
+    }
   } catch (e) { $('lines').textContent = e.message; }
 }
 
@@ -131,7 +143,7 @@ async function search() {
     if (no !== searchNo) return;   // inzwischen wurde neu gesucht
     box.replaceChildren(...list.map(h => {
       const d = el('div', `${h.name} (${h.city})`, 'item');
-      d.onclick = async () => { await post('/api/stop', { id: h.id, name: h.name, city: h.city }); box.replaceChildren(); $('q').value = ''; say(word('saved')); await state(); await loadDeps(); };
+      d.onclick = async () => { await post('/api/stop', { id: h.id, name: h.name, city: h.city, slot: $('slot').value }); box.replaceChildren(); $('q').value = ''; say(word('saved')); await state(); await loadDeps(); };
       return d;
     }));
     if (!list.length) box.textContent = ui ? 'Nothing found. VVO only covers the Dresden area.' : 'Nichts gefunden. VVO kennt nur Dresden und Umgebung.';
@@ -265,7 +277,7 @@ function wire() {
     for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab);
     scrollTo(0, 0);
   };
-  for (const k of ['walk', 'clock', 'big', 'marks', 'cancel', 'lang']) on(k, 'input', preview);
+  for (const k of ['walk', 'clock', 'big', 'skin', 'face', 'rows', 'marks', 'cancel', 'lang']) on(k, 'input', preview);
   on('theme', 'change', () => { document.documentElement.dataset.theme = $('theme').value; remember('theme', $('theme').value); });
   on('appLang', 'change', () => { ui = +$('appLang').value; remember('appLang', ui); translate(); if (depsLoaded || demo) showLines(); if (!demo) { state(); versions().catch(() => {}); } });
   on('q', 'input', () => { clearTimeout(searchTimer); if ($('q').value.trim().length >= 3) searchTimer = setTimeout(search, 800); else { searchNo++; $('hits').replaceChildren(); } });
@@ -289,6 +301,7 @@ function startDemo() {
   if (location.protocol === 'https:') {   // gehostete Fassung: installierbar und offline
     const l = el('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
     if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
+    const s = el('script'); s.src = 'ble.js'; document.body.append(s);   // Bluetooth gibt es nur ueber https
   }
   dev = DEMO.state;
   const t = Date.now();
@@ -307,6 +320,8 @@ async function start() {
   $('appLang').value = ui;
   translate();
   wire();
+  addEventListener('resize', () => Preview.fit($('screen')));
+  Preview.load('fonts.bin').then(preview).catch(() => {});
   addEventListener('unhandledrejection', e => { if (e.reason instanceof TypeError) say(word('offline'), 8000); });
   try { await state(); }
   catch (e) {

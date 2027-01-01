@@ -1,5 +1,5 @@
 // Offline: erst das Netz, sonst die zuletzt geladene Fassung
-const CACHE = 'haltestelle-app-1';
+const CACHE = 'haltestelle-app-4';
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
