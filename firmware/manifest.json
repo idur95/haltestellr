@@ -1,0 +1,28 @@
+{
+    "name":  "Haltestellen-Anzeige (Heltec Wireless Paper)",
+    "version":  "4.0",
+    "new_install_prompt_erase":  true,
+    "builds":  [
+                   {
+                       "chipFamily":  "ESP32-S3",
+                       "parts":  [
+                                     {
+                                         "offset":  0,
+                                         "path":  "bootloader.bin"
+                                     },
+                                     {
+                                         "offset":  32768,
+                                         "path":  "partitions.bin"
+                                     },
+                                     {
+                                         "offset":  57344,
+                                         "path":  "ota_data_initial.bin"
+                                     },
+                                     {
+                                         "offset":  65536,
+                                         "path":  "haltestelle.bin"
+                                     }
+                                 ]
+                   }
+               ]
+}
