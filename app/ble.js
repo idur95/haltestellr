@@ -14,7 +14,7 @@ const BLE = (() => {
     wifi: ['WLAN speichern', 'Save Wi-Fi'], send: ['Einstellungen übertragen', 'Send settings'], refresh: ['Display jetzt aktualisieren', 'Refresh display now'],
     ok: ['Übernommen', 'Applied'], restart: ['Gespeichert. Das Gerät startet neu.', 'Saved. The device restarts.'], failed: ['Das hat nicht geklappt', 'That did not work']
   };
-  const t = key => TEXT[key][ui ? 1 : 0];
+  const t = key => (ui > 1 && more[LANGS[ui]]?.w['ble_' + key]) || TEXT[key][ui ? 1 : 0];
   let device, chars = {};
 
   // CRC-16/CCITT-FALSE, wie core::crc16 in der Firmware
@@ -71,7 +71,7 @@ const BLE = (() => {
     const s = el('section'), list = el('div');
     const button = (key, fn, cls) => { const b = el('button', t(key), cls || 'w'); b.onclick = guard(fn); return b; };
     const input = (id, key, type) => { const i = el('input'); i.id = id; i.type = type; i.maxLength = type === 'password' ? 64 : 32; return [el('label', t(key)), i]; };
-    for (const line of TEXT.steps[ui ? 1 : 0]) list.append(el('small', line), el('br'));
+    for (const line of t('steps')) list.append(el('small', line), el('br'));
     s.append(el('b', t('head')), el('br'), list);
     if (!navigator.bluetooth) s.append(el('small', t('noBle')));
     else {

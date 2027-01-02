@@ -9,6 +9,7 @@
   <canvas id="screen" width="250" height="122" aria-label="Vorschau des Displays"></canvas>
 </header>
 <main>
+<p id="licHint" data-t="licHint" hidden>Gratis-Fassung: Weitere Designs, Schriften, Filter, Animationen, Ambilight und Home Assistant zeigt das Gerät erst mit einem Paket (unter System). Die Vorschau kannst du trotzdem ausprobieren.</p>
 <section class="demo-only">
   <b data-t="demoHead">Vorschau ohne Gerät</b><br><small data-t="demoText">Beispieldaten. Einstellen, ansehen und dann an dein Gerät im selben WLAN übertragen.</small>
   <button class="w" id="applyBtn" data-t="toDevice">Auf mein Gerät übertragen</button>
@@ -16,10 +17,45 @@
 
 <div class="tab on" id="tab-setup">
   <details open class="device-only"><summary data-t="stop">Haltestelle</summary>
+    <label data-t="region">Gebiet</label><select id="region"><option value="de" data-t="saxony">Sachsen (VVO)</option><option value="ch" data-t="swiss">Schweiz</option><option value="uk">London (TfL)</option><option value="mo" data-t="ownServer">Eigener Server (MOTIS)</option><option value="efa" data-t="rEfa">Deutscher Verbund (EFA-Server)</option><option value="bb">Berlin/Brandenburg (VBB)</option><option value="at" data-t="rAt">Wien (Wiener Linien)</option><option value="be" data-t="rBe">Belgien (Bahn)</option><option value="no" data-t="rNo">Norwegen</option><option value="fi" data-t="rFi">Finnland</option><option value="js" data-t="rJs">Eigene Quelle (JSON)</option></select>
+    <div id="mobox" hidden>
+      <p data-t="moIntro">Für Server mit MOTIS-Schnittstelle: ein eigener oder einer, für den du eine Erlaubnis hast. Nichts ist voreingestellt.</p>
+      <p data-t="moTransitous">Transitous erlaubt nur nicht-kommerzielle Open-Source-Nutzung und verlangt eine Kontaktangabe.</p>
+      <label data-t="moUrl">Server-Adresse</label><input id="mourl" type="url" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="https://…">
+      <label data-t="moKey">Anmeldung (Schlüssel), falls nötig</label><input id="mokey" type="password" autocomplete="new-password" maxlength="200">
+      <label data-t="moContact">Kontakt (E-Mail oder Web-Seite)</label><input id="mocontact" autocapitalize="off" spellcheck="false" maxlength="80">
+      <button class="w" id="moBtn" data-t="moSave">Server speichern</button>
+      <p id="moOk" data-t="moStored" hidden>Eine Anmeldung ist gespeichert.</p>
+    </div>
+    <p id="atHint" data-t="atHint" hidden>Wien hat keine Suche: die RBL-Nummer deiner Haltestelle eingeben.</p>
+    <div id="efabox" hidden>
+      <p data-t="efaIntro">Viele Verkehrsverbünde haben einen EFA-Server. Adresse bis vor „/XML_…“ eintragen. Vor einem Verkauf beim Verbund um Erlaubnis fragen.</p>
+      <label data-t="moUrl">Server-Adresse</label><input id="efaurl" type="url" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="https://…">
+      <button class="w" id="efaBtn" data-t="moSave">Server speichern</button>
+    </div>
+    <div id="jsbox" hidden>
+      <p data-t="jsIntro">Eine Adresse, die Abfahrten im einfachen JSON-Format liefert. Danach oben einen Namen eingeben und suchen.</p>
+      <label data-t="moUrl">Server-Adresse</label><input id="jsurl" type="url" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="https://…">
+      <button class="w" id="jsBtn" data-t="moSave">Server speichern</button>
+    </div>
+    <div id="fibox" hidden>
+      <p data-t="fiIntro">Finnland braucht einen kostenlosen Schlüssel von digitransit.fi.</p>
+      <input id="fikey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+      <button class="w" id="fiBtn" data-t="tflSave">Schlüssel speichern</button>
+      <p id="fiOk" data-t="tflStored" hidden>Ein Schlüssel ist gespeichert.</p>
+    </div>
+    <div id="tflbox" hidden>
+      <p data-t="tflIntro">London braucht einen kostenlosen Schlüssel von TfL. Einmal holen und hier eintragen:</p>
+      <ol><li data-t="tfl1">Bei TfL registrieren und die E-Mail bestätigen</li><li data-t="tfl2">Unter „Products“ das Paket „500 requests“ abonnieren</li><li data-t="tfl3">Im Profil den Schlüssel kopieren und unten einfügen</li></ol>
+      <p><a href="https://api-portal.tfl.gov.uk/" target="_blank" rel="noopener" data-t="tflLink">Zur Seite von TfL</a></p>
+      <input id="tflkey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+      <button class="w" id="tflBtn" data-t="tflSave">Schlüssel speichern</button>
+      <p id="tflOk" data-t="tflStored" hidden>Ein Schlüssel ist gespeichert.</p>
+    </div>
     <label data-t="stopName">Name der Haltestelle</label><input id="q" enterkeyhint="search" autocomplete="off" placeholder="Albertplatz">
     <select id="slot" class="big-only" hidden><option value="1" data-t="slot1">erste Haltestelle</option><option value="2" data-t="slot2">zweite Haltestelle (unten)</option></select>
     <button class="w" id="searchBtn" data-t="search">Haltestelle suchen</button>
-    <div id="hits"></div><p id="current"></p><p id="current2"></p></details>
+    <div id="hits"></div><div id="favs"></div><p id="current"></p><p id="current2"></p></details>
   <details open><summary data-t="linesModes">Linien und Verkehrsmittel</summary>
     <div id="quick"></div><div id="modebox" class="chips"></div>
     <label data-t="linesHint">Einzelne Linien (Haken weg = nicht zeigen)</label><div id="lines"></div>
@@ -34,17 +70,30 @@
 
 <div class="tab" id="tab-design">
   <details open><summary data-t="display">Anzeige</summary>
-    <label data-t="skin">Design</label><select id="skin"><option value="0">Standard</option><option value="1">Classic</option><option value="2">Retro</option><option value="3" data-t="skinDark">Dunkel</option><option value="4">Split</option><option value="5">Metro</option><option value="6" class="big-only" data-t="skinDual" hidden>Zwei Haltestellen</option></select>
-    <label data-t="face">Schriftart</label><select id="face"><option value="0">Pixel</option><option value="1">Modern</option><option value="2">Retro</option><option value="3" data-t="faceNarrow">Schmal</option><option value="4" data-t="faceLarge">Gut lesbar</option></select>
-    <label data-t="font">Schriftgröße (Design Standard und Dunkel)</label><select id="big"><option value="1" data-t="fontBig">groß</option><option value="0" data-t="fontSmall">klein, mehr Zeilen</option></select>
-    <label data-t="rows">Zeilen auf dem Display</label><select id="rows"><option value="0" data-t="rowsAuto">automatisch</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6" class="big-only" hidden>6</option><option value="8" class="big-only" hidden>8</option></select>
+    <label data-t="skin">Design</label><select id="skin"><option value="0">Standard</option><option value="1">Classic</option><option value="2">Retro</option><option value="3" data-t="skinDark">Dunkel</option><option value="4">Split</option><option value="5">Metro</option><option value="6" class="big-only" data-t="skinDual" hidden>Zwei Haltestellen</option><option value="7" data-t="skinBoard">Tafel</option><option value="8" data-t="skinFocus">Große Zeit</option><option value="9" data-t="skinCards">Karten</option><option value="10" data-t="skinMinimal">Minimal</option><option value="11">Zebra</option><option value="12" data-t="skinBoxes">Kästen</option><option value="13" data-t="skinTimetable">Fahrplan</option><option value="14" data-t="skinFrame">Rahmen</option></select>
+    <label data-t="invert">Farben umkehren (jedes Design)</label><select id="invert"><option value="0" data-t="off">aus</option><option value="1" data-t="on">an</option></select>
+    <label data-t="face">Schriftart</label><button type="button" id="faceBtn" class="g w" hidden></button><div id="faceList" hidden></div><select id="face"><option value="0">Pixel</option><option value="1">Modern (Inter)</option><option value="2">Retro (Jersey)</option><option value="3">Schmal (Fira)</option><option value="4">Gut lesbar (Atkinson)</option><option value="5">Fett (Inter Black)</option><option value="6">Roboto</option><option value="7">Open Sans</option><option value="8">Montserrat</option><option value="9">Poppins</option><option value="10">Lato</option><option value="11">Roboto Condensed</option><option value="12">Roboto Mono</option><option value="13">Oswald</option><option value="14">Playfair Display</option><option value="15">Nunito</option><option value="16">Raleway</option><option value="17">Roboto Slab</option><option value="18">Rubik</option><option value="19">Merriweather</option><option value="20">Bebas Neue</option><option value="21">Ubuntu</option><option value="22">Archivo Black</option><option value="23">Black Ops One</option><option value="24">Lobster</option><option value="25">VT323</option></select>
+    <label><span data-t="font">Schriftgröße</span>: <output id="bigOut"></output></label><input type="range" id="big" min="0" max="2" step="1">
+    <label data-t="italic">Schriftlage</label><select id="italic"><option value="0" data-t="upright">gerade</option><option value="1" data-t="slanted">schräg</option></select>
+    <label><span data-t="rows">Zeilen auf dem Display</span>: <output id="rowsOut"></output></label><input type="range" id="rows" min="0" max="10" step="1">
     <label data-t="clock">Zeitanzeige</label><select id="clock"><option value="1" data-t="clockTime">Uhrzeit (spart Akku)</option><option value="0" data-t="clockMin">in Minuten</option></select>
+    <label data-t="unit">"min" hinter den Minuten</label><select id="unit"><option value="1" data-t="show">zeigen</option><option value="0" data-t="omit">weglassen</option></select>
+    <label data-t="full">Voll-Refresh bei jeder wievielten Aktualisierung (1 = immer, bis 100)</label><input type="number" id="full" min="1" max="100">
     <label data-t="marks">Hinweiszeichen (~ = ohne Live-Daten)</label><select id="marks"><option value="1" data-t="show">zeigen</option><option value="0" data-t="omit">weglassen</option></select>
-    <label data-t="cancel">Ausgefallene Fahrten</label><select id="cancel"><option value="1" data-t="showX">mit X zeigen</option><option value="0" data-t="omit">weglassen</option></select>
-    <label data-t="deviceLang">Sprache auf dem Display</label><select id="lang"><option value="0">Deutsch</option><option value="1">English</option></select></details>
+    <label data-t="cancel">Ausgefallene Fahrten</label><select id="cancel"><option value="1" data-t="showX">durchgestrichen zeigen</option><option value="0" data-t="omit">weglassen</option></select>
+    <label data-t="caps">Ziele</label><select id="caps"><option value="0" data-t="capsOff">normal</option><option value="1" data-t="capsOn">IN GROSSBUCHSTABEN</option></select>
+    <label data-t="foot">Fußzeile (leer = Web-Adresse, - = keine)</label><input id="foot" maxlength="40" autocomplete="off">
+    <label data-t="plat">Gleis bzw. Steig</label><select id="plat"><option value="0" data-t="omit">weglassen</option><option value="1" data-t="show">zeigen</option></select>
+    <label data-t="anim">Animation bei Abfahrt (Versuch)</label><select id="anim"><option value="0" data-t="omit">weglassen</option><option value="1" data-t="animL">Radlader</option><option value="2" data-t="animT">Zug</option><option value="3" data-t="animAuto">passend zum Verkehrsmittel</option><option value="4" data-t="animTram">Straßenbahn</option><option value="5" data-t="animBus">Bus</option><option value="6" data-t="animMetro">S- und U-Bahn</option><option value="7" data-t="animIce">ICE</option><option value="8" data-t="animSteam">Dampflok</option><option value="9" data-t="animShip">Schiff</option></select>
+    <button class="g w device-only" id="animBtn" data-t="animNow">Animation jetzt zeigen</button>
+    <label data-t="season">Himmel und Saison</label><select id="season"><option value="0" data-t="omit">weglassen</option><option value="1" data-t="seasonAuto">Saison nach Datum</option><option value="2" data-t="snow">Schnee</option><option value="3" data-t="stars">Sternschnuppen (klarer Himmel)</option><option value="4" data-t="spring">Frühlingswiese</option><option value="5" data-t="summer">Sommerstrand</option><option value="6" data-t="autumn">Herbstlaub</option></select>
+<label data-t="motion">Bewegter Hintergrund (am Strom empfohlen)</label><select id="motion"><option value="0" data-t="off">aus</option><option value="1" data-t="on">an</option></select>
+<label data-t="battext">Akkustand als Zahl im Symbol</label><select id="battext"><option value="0" data-t="off">aus</option><option value="1" data-t="on">an</option></select>
+<label data-t="delayShow">Verspätung</label><select id="delay"><option value="0" data-t="delayBoth">eingerechnet, dahinter „+2“</option><option value="1" data-t="delayIn">nur eingerechnet</option><option value="2" data-t="delayPlan">Fahrplanzeit, dahinter „+2“</option></select>
+    <label data-t="deviceLang">Sprache auf dem Display</label><select id="lang"><option value="0">Deutsch</option><option value="1">English</option><option value="2">Français</option><option value="3">Italiano</option><option value="4">Español</option><option value="5">Čeština</option><option value="6">日本語</option></select></details>
   <details open><summary data-t="appLook">Aussehen dieser App</summary>
     <label data-t="theme">Farben</label><select id="theme"><option value="dark">Dark Anthracite</option><option value="paper">Paperwhite</option><option value="transit">Transit Signal</option></select>
-    <label data-t="appLang">Sprache der App</label><select id="appLang"><option value="0">Deutsch</option><option value="1">English</option></select></details>
+    <label data-t="appLang">Sprache der App</label><select id="appLang"><option value="0">Deutsch</option><option value="1">English</option><option value="2">Français</option><option value="3">Italiano</option><option value="4">Español</option><option value="5">Čeština</option><option value="6">日本語</option></select></details>
 </div>
 
 <div class="tab" id="tab-device">
@@ -60,6 +109,12 @@
     <label data-t="ambCount">Anzahl LEDs (1 bis 24)</label><input id="ambn" type="number" min="1" max="24">
     <label data-t="ambBright">Helligkeit in Prozent</label><input id="ambbr" type="number" min="5" max="100">
     <label data-t="ambBuffer">Puffer zur Gehzeit (Minuten)</label><input id="ambbuf" type="number" min="0" max="10"></details>
+  <details class="device-only"><summary>Home Assistant (MQTT)</summary>
+    <small data-t="haHint">Adresse des MQTT-Brokers eintragen, dann erscheint das Gerät in Home Assistant von selbst. Leer = aus. Im Akkubetrieb kommen Werte nur beim Aufwachen an.</small>
+    <label data-t="haHost">Adresse (z. B. 192.168.1.50)</label><input id="mqhost" autocomplete="off">
+    <label>Port</label><input id="mqport" type="number" min="1" max="65535">
+    <label data-t="haUser">Benutzer</label><input id="mquser" autocomplete="off">
+    <label data-t="haPass">Passwort (leer = behalten, - = löschen)</label><input id="mqpw" type="password" autocomplete="new-password"></details>
   <details class="device-only"><summary>WLAN</summary>
     <button class="g w" id="scanbtn" data-t="scan">Netze suchen</button>
     <label data-t="network">Netzwerk (nur 2,4 GHz)</label><select id="ssid"></select>
@@ -70,12 +125,14 @@
   <details class="device-only"><summary data-t="access">Zugang und Bildschirm</summary>
     <label data-t="webpw">Passwort für diese Seite (leer = unverändert, "-" = entfernen)</label><input id="webpw" type="password" autocomplete="new-password">
     <label data-t="webmin">Web-Oberfläche bleibt an (Minuten)</label><input id="webmin" type="number" min="1" max="30">
-    <label data-t="panel">Bildschirm-Typ (bei leerem oder gestreiftem Bild wechseln)</label><select id="panel"></select></details>
+    <label data-t="panel">Bildschirm-Typ (bei leerem oder gestreiftem Bild wechseln)</label><select id="panel"></select>
+    <button class="g w" id="testBtn" data-t="testImage">Testbild zeigen</button></details>
 </div>
 
 <div class="tab" id="tab-system">
   <details open class="device-only"><summary>Update</summary>
     <label data-t="auto">Einmal am Tag selbst aktualisieren</label><select id="autoupd"><option value="1" data-t="on">an</option><option value="0" data-t="off">aus</option></select>
+    <label data-t="channel">Update-Kanal</label><select id="beta"><option value="0" data-t="chStable">freigegebene Versionen</option><option value="1" data-t="chTest">Test-Versionen</option></select>
     <button class="w" id="checkBtn" data-t="checkNow">Jetzt nachsehen</button>
     <label data-t="file">Oder Datei haltestelle.bin auswählen</label><input id="fw" type="file" accept=".bin">
     <button class="g" id="uploadBtn" data-t="upload">Datei aufspielen</button>
@@ -83,6 +140,14 @@
     <button class="g w" id="backbtn" disabled>…</button>
     <select id="version"></select><button class="g" id="installBtn" data-t="install">Diese Version installieren</button>
     <label data-t="repo">Update-Quelle (GitHub name/projekt)</label><input id="ghrepo" autocapitalize="off"></details>
+  <details open class="device-only"><summary data-t="licHead">Freischaltung</summary>
+    <p><span data-t="licDevice">Gerätenummer für den Kauf:</span> <b id="licid"></b></p>
+    <p><span data-t="licActive">Freigeschaltet:</span> <b id="licOn"></b></p>
+    <label data-t="licKey">Lizenzschlüssel oder Gutschein-Code</label><input id="lickey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
+    <button class="w" id="licBtn" data-t="licSave">Freischalten</button>
+    <label data-t="lanJoin">Pro Plus: von einem Hauptgerät im selben WLAN freischalten</label><select id="lanjoin"><option value="0" data-t="off">aus</option><option value="1" data-t="on">an</option></select>
+    <p data-t="lanHint">Das Hauptgerät braucht ein Pro-Plus-Paket und muss am Strom im Dauerbetrieb laufen. Danach unten „Einstellungen speichern“.</p>
+    <p id="borrowed" data-t="lanOn" hidden>Vom Hauptgerät freigeschaltet.</p></details>
   <details open><summary data-t="backup">Sichern und zurücksetzen</summary>
     <button class="g" id="exportBtn" data-t="export">Einstellungen sichern</button>
     <label data-t="import">Gesicherte Datei laden</label><input id="importFile" type="file" accept=".json,application/json">
@@ -96,9 +161,11 @@
   <button class="on" data-tab="setup" data-t="tabSetup">Setup</button>
   <button data-tab="design" data-t="tabDesign">Design</button>
   <button data-tab="device" data-t="tabDevice">Gerät</button>
-  <button data-tab="system">System</button>
+  <button data-tab="system" data-t="tabSystem">System</button>
 </nav>
 <div id="msg"></div>
 <script src="preview.js"></script>
+<script src="start.js"></script>
 <script src="app.js"></script>
+<script src="card.js"></script>
 </body></html>

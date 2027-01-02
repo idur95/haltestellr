@@ -1,3 +1,9 @@
+.first{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:12px}
+.first section{max-width:520px;margin:20px auto;padding:14px}
+.first button:disabled{opacity:.4}
+.first .alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+.go{display:flex;gap:10px;font-size:1.5rem;margin:10px 0}
+.go span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 :root{--bg:#0B0F14;--card:#151C24;--accent:#10B981;--on-accent:#04140c;--text:#F8FAFC;--muted:#94A3B8;--line:#2a3441}
 :root[data-theme=paper]{--bg:#F5F3EE;--card:#FFFFFF;--accent:#0F172A;--on-accent:#fff;--text:#111827;--muted:#64748B;--line:#d9d6ce}
 :root[data-theme=transit]{--bg:#0E1726;--card:#182438;--accent:#F59E0B;--on-accent:#1a1002;--text:#F8FAFC;--muted:#93C5FD;--line:#2c3d5c}
@@ -39,3 +45,7 @@ nav button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
   header{grid-column:3;grid-row:1;border-bottom:0;padding:16px}
   #msg{bottom:16px}
 }
+#faceBtn canvas,#faceList canvas{width:100%;max-width:300px;image-rendering:pixelated;display:block;margin:auto;border-radius:4px}
+#faceList{max-height:50vh;overflow:auto}
+#faceList button{display:block;width:100%;margin:4px 0}
+#faceList button.on{outline:3px solid currentColor}

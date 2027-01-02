@@ -1,0 +1,85 @@
+{
+ "anbieter": "[Name / Firma] · [Straße, Hausnummer] · [PLZ, Ort] · [E-Mail] — VORLAGE, noch nicht ausgefüllt",
+ "de": {
+  "hello": "Hallo!",
+  "intro": "In vier Schritten ist deine Haltestellen-Anzeige eingerichtet.",
+  "legalHead": "Datenschutz und Bedingungen",
+  "local": "Kein Konto, keine Werbung, keine Nutzungsstatistik. Deine Einstellungen bleiben auf dem Gerät.",
+  "privacyHead": "Datenschutzerklärung lesen",
+  "privacy": [
+   ["Verantwortlich", "{anbieter}"],
+   ["Was auf dem Gerät bleibt", "WLAN-Zugangsdaten, Haltestellen, Einstellungen, Schlüssel und Smart-Home-Zugang werden nur im Speicher des Geräts abgelegt."],
+   ["Fahrplandaten", "Das Gerät und die Vorschau im Browser fragen den von dir gewählten Fahrplan-Dienst direkt ab. Dabei erhält dieser deine IP-Adresse und die Haltestelle (Art. 6 Abs. 1 lit. b DSGVO)."],
+   ["Uhrzeit und Updates", "Für die Uhrzeit und für Updates werden Zeitserver bzw. GitHub (oder der Update-Dienst des Anbieters bei Cloudflare) angesprochen. Dabei wird die IP-Adresse übertragen. Das automatische Update lässt sich abschalten."],
+   ["Gutschein-Codes", "Beim Einlösen gehen Code, Gerätenummer und IP-Adresse an den Dienst des Anbieters (Cloudflare). Gespeichert werden Code-Fingerabdruck, Paket, Gerätenummer und Zeitpunkt. Die Gerätenummer ist ein aus der Hardware berechnetes Pseudonym."],
+   ["Deine Rechte", "Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit, Widerruf und Beschwerde bei einer Aufsichtsbehörde (Art. 15–21, 77 DSGVO). Auf dem Gerät gespeicherte Daten löschst du mit dem Werksreset."]
+  ],
+  "termsHead": "Nutzungsbedingungen lesen",
+  "terms": [
+   ["1. Geltung", "Diese Bedingungen gelten für Firmware, Web-Oberfläche, Installationswerkzeuge und Zusatzpakete. Anbieter: {anbieter}"],
+   ["2. Pakete", "Die Grundfassung ist kostenlos. Zusatzpakete werden einmalig gekauft, ohne Abo. Ein Schlüssel gilt für ein Gerät; bei Pro Plus für bis zu fünf eigene Geräte im selben Heimnetz. Weitergabe und Weiterverkauf von Schlüsseln sind nicht erlaubt."],
+   ["3. Widerruf", "Verbraucher haben 14 Tage Widerrufsrecht. Bei digitalen Inhalten erlischt es, sobald die Lieferung mit deiner ausdrücklichen Zustimmung begonnen hat und du den Verlust des Rechts bestätigt hast (§ 356 BGB)."],
+   ["4. Fahrplandaten", "Die Daten stammen von fremden Diensten. Für Richtigkeit und Verfügbarkeit wird keine Gewähr übernommen, auch nicht dafür, dass du eine Verbindung erreichst."]
+  ],
+  "okPrivacy": "Ich habe die Datenschutzerklärung gelesen.",
+  "okTerms": "Ich stimme den Nutzungsbedingungen zu.",
+  "accept": "Akzeptieren und weiter",
+  "licHead": "Grundfassung oder Paket",
+  "device": "Deine Gerätenummer:",
+  "free": "Kostenlos: eine Haltestelle, Live-Abfahrten, Grund-Designs, Updates.",
+  "packs": [
+   ["Design & Ambilight", "Alle Designs und Schriften, Licht"],
+   ["Pro", "dazu Filter, mehrere Haltestellen, Animationen"],
+   ["Smart Home", "Home Assistant"],
+   ["Founder Complete", "alles, einschließlich NFC-Designs"]
+  ],
+  "keyLabel": "Lizenzschlüssel oder Gutschein-Code",
+  "unlock": "Freischalten",
+  "unlocked": "Freigeschaltet.",
+  "later": "Mit der Grundfassung starten",
+  "done": "Fertig",
+  "doneText": "Wähle jetzt deine Haltestelle. Diese Seite erreichst du im selben WLAN unter http://haltestelle.local.",
+  "close": "Los geht's"
+ },
+ "en": {
+  "hello": "Hello!",
+  "intro": "Your departure display is set up in four steps.",
+  "legalHead": "Privacy and terms",
+  "local": "No account, no ads, no usage statistics. Your settings stay on the device.",
+  "privacyHead": "Read the privacy notice",
+  "privacy": [
+   ["Controller", "{anbieter}"],
+   ["What stays on the device", "Wi-Fi credentials, stops, settings, keys and smart-home login are stored only on the device."],
+   ["Timetable data", "The device and the browser preview query the timetable service you choose directly. It receives your IP address and the stop (Art. 6(1)(b) GDPR)."],
+   ["Time and updates", "Time servers and GitHub (or the provider's update service at Cloudflare) are contacted for the time and for updates, which transmits the IP address. Automatic updates can be switched off."],
+   ["Voucher codes", "Redeeming sends code, device number and IP address to the provider's service (Cloudflare). Stored: code fingerprint, package, device number, time. The device number is a pseudonym derived from the hardware."],
+   ["Your rights", "Access, rectification, erasure, restriction, portability, withdrawal and complaint to a supervisory authority (Art. 15–21, 77 GDPR). A factory reset deletes the data on the device."]
+  ],
+  "termsHead": "Read the terms of use",
+  "terms": [
+   ["1. Scope", "These terms cover firmware, web interface, install tools and add-on packages. Provider: {anbieter}"],
+   ["2. Packages", "The basic version is free. Packages are a one-time purchase without subscription. A key is valid for one device; with Pro Plus for up to five of your own devices in the same home network. Passing on or reselling keys is not allowed."],
+   ["3. Withdrawal", "Consumers have a 14-day right of withdrawal. For digital content it ends once delivery has started with your express consent and you have acknowledged losing the right."],
+   ["4. Timetable data", "The data comes from third-party services. No warranty for accuracy or availability, nor that you will catch a connection."]
+  ],
+  "okPrivacy": "I have read the privacy notice.",
+  "okTerms": "I accept the terms of use.",
+  "accept": "Accept and continue",
+  "licHead": "Basic version or package",
+  "device": "Your device number:",
+  "free": "Free: one stop, live departures, basic designs, updates.",
+  "packs": [
+   ["Design & Ambilight", "All designs and fonts, light"],
+   ["Pro", "plus filters, several stops, animations"],
+   ["Smart Home", "Home Assistant"],
+   ["Founder Complete", "everything, including NFC designs"]
+  ],
+  "keyLabel": "Licence key or voucher code",
+  "unlock": "Unlock",
+  "unlocked": "Unlocked.",
+  "later": "Start with the basic version",
+  "done": "Done",
+  "doneText": "Now choose your stop. On the same Wi-Fi this page is at http://haltestelle.local.",
+  "close": "Let's go"
+ }
+}
