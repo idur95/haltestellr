@@ -1,6 +1,6 @@
 {
     "name":  "Haltestellen-Anzeige (CrowPanel 2.13)",
-    "version":  "6.0",
+    "version":  "6.1",
     "new_install_prompt_erase":  true,
     "builds":  [
                    {
