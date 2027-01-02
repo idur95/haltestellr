@@ -1,4 +1,4 @@
-HALTESTELLEN-ANZEIGE 4.0  -  Testfassung, noch auf keinem Geraet erprobt!
+HALTESTELLEN-ANZEIGE 6.0  -  Testfassung, noch auf keinem Geraet erprobt!
 
 WEG 1 (am einfachsten): INSTALLIEREN.bat doppelklicken und den Fragen folgen.
 
@@ -7,11 +7,15 @@ WEG 2 (ohne Installation): index.html auf einen Webserver mit https legen
 Ein Doppelklick auf die Datei reicht NICHT.
 
 Vor dem ersten Mal auf dem Heltec: eine Sicherung des alten Stands behalten.
+WEB-INSTALLER.html (falls im Paket): Doppelklick, oeffnet in Chrome oder Edge.
 
 Nach dem Aufspielen:
  1. Mit dem Handy ins WLAN "Haltestelle-Setup" gehen
  2. http://192.168.4.1 oeffnen, WLAN waehlen und speichern
  3. Adresse vom Bildschirm im Browser oeffnen und Haltestelle suchen
+
+Taste (Boot/PRG): 5 s halten = Einrichtung, 10 s = Werksreset.
+3x kurz nacheinander Reset = Rettungsmodus (WLAN "Haltestelle-Rescue").
 
 Zurueck zur alten Version: auf der Web-Seite unter Update.
 
