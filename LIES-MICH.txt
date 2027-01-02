@@ -1,4 +1,4 @@
-HALTESTELLEN-ANZEIGE 6.0  -  Testfassung, noch auf keinem Geraet erprobt!
+HALTESTELLEN-ANZEIGE 6.1  -  Testfassung, noch auf keinem Geraet erprobt!
 
 WEG 1 (am einfachsten): INSTALLIEREN.bat doppelklicken und den Fragen folgen.
 

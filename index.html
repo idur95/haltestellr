@@ -1,21 +1,342 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Haltestellen-Anzeige installieren</title>
+<title>Haltestellen-Anzeige einrichten</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;line-height:1.5}
-section{border:1px solid #ccc;border-radius:12px;padding:14px;margin:12px 0}
-</style>
-<script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js?module"></script>
-</head><body>
-<h1>Haltestellen-Anzeige installieren</h1>
-<p>Geht mit Chrome oder Edge am Computer. Gerät mit einem Datenkabel anschließen und das passende Gerät wählen.</p>
-<section><h2>Heltec Wireless Paper (2,13 Zoll)</h2>
-<esp-web-install-button manifest="firmware/manifest.json"></esp-web-install-button></section>
-<section><h2>CrowPanel 2,13 Zoll</h2>
-<esp-web-install-button manifest="firmware/crowpanel_213/manifest.json"></esp-web-install-button></section>
-<section><h2>CrowPanel 4,2 Zoll</h2>
-<esp-web-install-button manifest="firmware/crowpanel_420/manifest.json"></esp-web-install-button></section>
-<p>Soll dein WLAN und die Haltestelle erhalten bleiben, beim Nachfragen „Erase device“ <b>nicht</b> ankreuzen.</p>
-<p>Danach: Mit dem Handy ins WLAN „Haltestelle-Setup“ gehen und http://192.168.4.1 öffnen.</p>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f3ee;color:#101828;line-height:1.5}
+main{max-width:460px;margin:24px auto;background:#fff;border-radius:24px;padding:28px 24px;min-height:520px;display:flex;flex-direction:column}
+#dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+#dots i{width:8px;height:8px;border-radius:4px;background:#d0d5dd}
+#dots i.on{width:22px;background:#101828}
+h1{font-size:1.6rem;text-align:center;margin:8px 0}
+.sub{text-align:center;color:#475467;margin-top:0}
+.fill{flex:1}
+button{font:inherit;width:100%;padding:14px;border-radius:14px;border:0;background:#101828;color:#fff;cursor:pointer;margin-top:10px}
+button.alt{background:transparent;color:#101828}
+button.item{background:#f2f4f7;color:#101828;text-align:left}
+button.item.on{outline:2px solid #101828}
+button:disabled{opacity:.35;cursor:default}
+input,select{font:inherit;width:100%;padding:13px;border-radius:12px;border:1px solid #d0d5dd;margin:6px 0}
+input[type=checkbox]{width:auto;margin-right:8px}
+label{display:block;margin:6px 0}
+progress{width:100%;height:10px}
+details{margin:8px 0}summary{cursor:pointer}
+.bad{color:#b00020;text-align:center}
+#list{max-height:260px;overflow:auto}
+pre{font-size:11px;white-space:pre-wrap;max-height:120px;overflow:auto;color:#667085}
+</style></head><body>
+<main><div id="dots"></div><div id="screen" class="fill"></div><p id="msg" class="bad"></p>
+<details><summary>Protokoll / Log</summary><pre id="log"></pre></details></main>
+<script id="firmware" type="application/json">/*FIRMWARE*/</script>
+<script id="legal" type="application/json">/*LEGAL*/</script>
+<script type="module">
+const LIB = 'https://unpkg.com/esptool-js@0.5.7/bundle.js';
+// Als Datei stecken Firmware und Texte in der Seite, auf dem Server liegen sie daneben
+const fetched = async url => {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  return r;
+};
+const hosted = document.getElementById('firmware').textContent.startsWith('/*');
+const legal = hosted ? await (await fetched('app/legal.json')).json() : JSON.parse(document.getElementById('legal').textContent);
+const fw = !hosted ? JSON.parse(document.getElementById('firmware').textContent) : {
+  boards: [['crowpanel_213/', 'CrowPanel 2.13'], ['crowpanel_420/', 'CrowPanel 4.2'], ['', 'Heltec Wireless Paper']].map(([dir, name]) => ({
+    name,
+    parts: [[0, 'bootloader.bin'], [32768, 'partitions.bin'], [57344, 'ota_data_initial.bin'], [65536, 'haltestelle.bin']]
+      .map(([address, file]) => ({ address, url: 'firmware/' + dir + file }))
+  }))
+};
+async function bytes(part) {
+  if (part.data) return atob(part.data);
+  const u = new Uint8Array(await (await fetched(part.url)).arrayBuffer());
+  let s = '';
+  for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
+  return s;
+}
+const T = {
+  de: { hi: 'Hallo', intro: 'Richte deine Haltestellen-Anzeige ein. Das dauert etwa fünf Minuten.', next: 'Weiter', back: 'Zurück',
+    plug: 'Display anschließen', plugSub: 'Mit einem Datenkabel an diesen Computer stecken und das Modell wählen.',
+    erase: 'Alles vorher löschen (bei neuen Geräten richtig)', install: 'Installieren', only: 'Schon installiert – nur einrichten',
+    installing: 'Wird installiert', keep: 'Bitte nicht abziehen.', starting: 'Das Display startet', startingSub: 'Einen Moment …',
+    noAnswer: 'Das Display antwortet nicht. Drücke die Taste RESET am Gerät und tippe auf „Nochmal“.', again: 'Nochmal',
+    wifi: 'WLAN wählen', wifiSub: 'Das Netz, in dem das Display hängen soll (2,4 GHz).', searching: 'Suche Netze …', rescan: 'Erneut suchen', other: 'Anderes Netz', name: 'Name des WLANs', pass: 'Passwort', show: 'Passwort zeigen', connect: 'Verbinden', connecting: 'Verbinde …',
+    wifiFail: 'Keine Verbindung. Bitte Passwort prüfen.', key: 'Schlüssel eingeben', keySub: 'Hast du einen Lizenzschlüssel oder Gutschein-Code? Sonst einfach ohne weiter.', keyLabel: 'Schlüssel oder Code', device: 'Gerätenummer', unlock: 'Freischalten', skipKey: 'Ohne Schlüssel weiter',
+    stop: 'Haltestelle wählen', stopSub: 'Suche nach Name und Ort.', find: 'Suchen', nothing: 'Nichts gefunden.', later: 'Später wählen',
+    done: 'Fertig!', doneSub: 'Dein Display ist eingerichtet. Weitere Einstellungen findest du im selben WLAN unter:', another: 'Nächstes Display einrichten',
+    chrome: 'Bitte diese Datei mit Chrome oder Edge öffnen.', noPort: 'Kein Anschluss gewählt.', wrongChip: 'Falsches Gerät, nichts geschrieben: ', err: 'Fehler: ' },
+  en: { hi: 'Hello', intro: 'Set up your departure display. This takes about five minutes.', next: 'Continue', back: 'Back',
+    plug: 'Connect the display', plugSub: 'Plug it into this computer with a data cable and choose the model.',
+    erase: 'Erase everything first (right for new devices)', install: 'Install', only: 'Already installed – set up only',
+    installing: 'Installing', keep: 'Please keep it plugged in.', starting: 'The display is starting', startingSub: 'One moment …',
+    noAnswer: 'No answer from the display. Press RESET on the device, then “Try again”.', again: 'Try again',
+    wifi: 'Choose Wi-Fi', wifiSub: 'The network the display should use (2.4 GHz).', searching: 'Looking for networks …', rescan: 'Search again', other: 'Other network', name: 'Network name', pass: 'Password', show: 'Show password', connect: 'Connect', connecting: 'Connecting …',
+    wifiFail: 'Could not connect. Please check the password.', key: 'Enter your key', keySub: 'Do you have a licence key or voucher code? If not, just continue without.', keyLabel: 'Key or code', device: 'Device number', unlock: 'Unlock', skipKey: 'Continue without a key',
+    stop: 'Choose your stop', stopSub: 'Search by name and town.', find: 'Search', nothing: 'Nothing found.', later: 'Choose later',
+    done: 'All set!', doneSub: 'Your display is ready. More settings on the same Wi-Fi at:', another: 'Set up another display',
+    chrome: 'Please open this file with Chrome or Edge.', noPort: 'No port chosen.', wrongChip: 'Wrong device, nothing written: ', err: 'Error: ' }
+};
+const $ = id => document.getElementById(id);
+let lang = (navigator.language || 'de').startsWith('de') ? 'de' : 'en', t = T[lang];
+let port = null, board = null, erase = true, info = {};
+
+// ---------- Bausteine ----------
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const log = text => { $('log').textContent = ($('log').textContent + text + '\n').slice(-6000); };
+const note = text => { $('msg').textContent = text || ''; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function page(step, title, sub, ...parts) {
+  $('dots').replaceChildren(...Array.from({ length: 7 }, (_, i) => el('i', null, i === step ? 'on' : '')));
+  note();
+  $('screen').replaceChildren(el('h1', title), el('p', sub || '', 'sub'), ...parts);
+}
+function button(text, run, cls) {
+  const b = el('button', text, cls);
+  b.onclick = async () => {
+    b.disabled = true;
+    note();
+    try { await run(); } catch (e) { note(e.name === 'NotFoundError' ? t.noPort : t.err + e.message); log(String(e.stack || e)); }
+    b.disabled = false;
+  };
+  return b;
+}
+function field(type, hint) { const i = el('input'); i.type = type; i.placeholder = hint; return i; }
+
+// ---------- Gespraech mit dem Geraet ----------
+const link = {
+  reader: null, waiting: new Map(), n: 0,
+  async open() {
+    await port.open({ baudRate: 115200 });
+    await port.setSignals({ dataTerminalReady: false, requestToSend: false });  // sonst haengt der Chip im Reset
+    this.reader = port.readable.getReader();
+    this.loop(this.reader);
+  },
+  async loop(reader) {
+    const text = new TextDecoder();
+    let buffer = '';
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += text.decode(value, { stream: true });
+        let at;
+        while ((at = buffer.indexOf('\n')) >= 0) {
+          const line = buffer.slice(0, at).trim();
+          buffer = buffer.slice(at + 1);
+          if (!line.startsWith('HS=')) continue;
+          try { const d = JSON.parse(line.slice(3)); this.waiting.get(d.n)?.(d); } catch { /* halbe Zeile beim Neustart */ }
+        }
+      }
+    } catch (e) { log(e.message); }
+    reader.releaseLock();
+  },
+  async close() {
+    if (!this.reader) return;
+    await this.reader.cancel().catch(() => {});
+    this.reader = null;
+    await sleep(50);
+    await port.close().catch(() => {});
+  },
+  async send(cmd, args = {}, ms = 15000) {
+    const n = ++this.n, writer = port.writable.getWriter();
+    const answer = new Promise((ok, fail) => {
+      const timer = setTimeout(() => { this.waiting.delete(n); fail(new Error('timeout')); }, ms);
+      this.waiting.set(n, d => { clearTimeout(timer); this.waiting.delete(n); ok(d); });
+    });
+    await writer.write(new TextEncoder().encode('\nHS+' + JSON.stringify({ n, cmd, ...args }) + '\n'));
+    writer.releaseLock();
+    return answer;
+  }
+};
+// wachhalten, solange jemand liest und tippt
+setInterval(() => { if (link.reader) link.send('hello', {}, 3000).catch(() => {}); }, 20000);
+
+async function waitFor(good, seconds) {
+  const end = Date.now() + seconds * 1000;
+  while (Date.now() < end) {
+    try { const d = await link.send('hello', {}, 1500); if (good(d)) return info = d; if (d.ap && good.failOnAp) return null; } catch { /* startet noch */ }
+    await sleep(1000);
+  }
+  return null;
+}
+
+// ---------- Die Schritte ----------
+function welcome() {
+  const choose = code => { lang = code; t = T[code]; document.documentElement.lang = code; welcome(); };
+  page(0, t.hi, t.intro,
+    button('Deutsch', () => choose('de'), lang === 'de' ? 'item on' : 'item'),
+    button('English', () => choose('en'), lang === 'en' ? 'item on' : 'item'),
+    button(t.next, () => terms()));
+  if (!navigator.serial) note(t.chrome);
+}
+
+function terms() {
+  const L = legal[lang], part = (title, list) => {
+    const d = el('details');
+    d.append(el('summary', title));
+    for (const [head, body] of list) d.append(el('h4', head), el('p', body.replace('{anbieter}', legal.anbieter)));
+    return d;
+  };
+  const go = button(t.next, () => connect());
+  go.disabled = true;
+  const checks = [L.okPrivacy, L.okTerms].map(text => {
+    const l = el('label'), c = el('input');
+    c.type = 'checkbox';
+    c.onchange = () => { go.disabled = !checks.every(x => x.c.checked); };
+    l.append(c, text);
+    return { l, c };
+  });
+  page(1, L.legalHead, L.local, part(L.privacyHead, L.privacy), part(L.termsHead, L.terms), ...checks.map(x => x.l), go,
+    button(t.back, () => welcome(), 'alt'));
+}
+
+function connect() {
+  const install = button(t.install, () => start(true)), only = button(t.only, () => start(false), 'alt');
+  install.disabled = !board || !navigator.serial;
+  only.disabled = !navigator.serial;
+  const models = fw.boards.map(b => button(b.name, () => { board = b; connect(); }, board === b ? 'item on' : 'item'));
+  const l = el('label'), c = el('input');
+  c.type = 'checkbox';
+  c.checked = erase;
+  c.onchange = () => { erase = c.checked; };
+  l.append(c, t.erase);
+  page(2, t.plug, t.plugSub, ...models, l, install, only);
+}
+
+async function start(flash) {
+  await link.close();
+  port = await navigator.serial.requestPort();
+  if (flash) await install();
+  await hello();
+}
+
+async function install() {
+  const bar = el('progress');
+  bar.max = 100;
+  bar.value = 0;
+  page(3, t.installing, t.keep, bar);
+  let transport;
+  try {
+    const { ESPLoader, Transport } = await import(LIB);
+    transport = new Transport(port, false);
+    const loader = new ESPLoader({ transport, baudrate: 460800, terminal: { clean() {}, writeLine: log, write: () => {} } });
+    const chip = await loader.main();
+    if (!/ESP32-S3/.test(chip)) throw new Error(t.wrongChip + chip);
+    const data = await Promise.all(board.parts.map(bytes)), total = data.reduce((a, d) => a + d.length, 0);
+    await loader.writeFlash({
+      fileArray: board.parts.map((p, i) => ({ address: p.address, data: data[i] })),
+      flashSize: 'keep', flashMode: 'keep', flashFreq: 'keep', eraseAll: erase, compress: true,
+      reportProgress: (i, written, size) => {
+        bar.value = 100 * (data.slice(0, i).reduce((a, d) => a + d.length, 0) + data[i].length * written / size) / total;
+      }
+    });
+    await loader.after('hard_reset');
+  } catch (e) {
+    connect();
+    throw e;
+  } finally {
+    if (transport) await transport.disconnect().catch(() => {});
+  }
+}
+
+async function hello() {
+  page(3, t.starting, t.startingSub);
+  await link.open();
+  // erst wenn verbunden oder Einrichtungs-Netz offen: vorher findet die Suche keine Netze
+  if (!await waitFor(d => d.wifi || d.ap, 60)) {
+    page(3, t.starting, t.noAnswer, button(t.again, async () => { await link.close(); await hello(); }), button(t.back, () => connect(), 'alt'));
+    return;
+  }
+  await link.send('settings', { lang: lang === 'de' ? '0' : '1', consent: '1.0' });
+  await wifi();
+}
+
+async function wifi(problem) {
+  const list = el('div'), name = field('text', t.name), pass = field('password', t.pass), show = el('label'), c = el('input');
+  list.id = 'list';
+  name.hidden = true;
+  c.type = 'checkbox';
+  c.onchange = () => { pass.type = c.checked ? 'text' : 'password'; };
+  show.append(c, t.show);
+  const pick = (b, ssid) => {
+    list.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    name.hidden = ssid !== null;
+    name.value = ssid || '';
+  };
+  const scan = async () => {
+    list.replaceChildren(el('p', t.searching, 'sub'));
+    const { nets = [] } = await link.send('scan', {}, 20000).catch(() => ({}));
+    const rows = nets.map(n => { const b = el('button', n, 'item'); b.onclick = () => pick(b, n); return b; });
+    const other = el('button', t.other, 'item');
+    other.onclick = () => pick(other, null);
+    list.replaceChildren(...rows, other);
+  };
+  page(4, t.wifi, t.wifiSub, list, name, pass, show,
+    button(t.connect, async () => {
+      if (!name.value) return;
+      const r = await link.send('wifi', { ssid: name.value, pass: pass.value });
+      if (r.error) return note(r.error);
+      page(4, t.connecting, name.value);
+      await sleep(5000);  // Neustart abwarten
+      const online = d => d.wifi;
+      online.failOnAp = true;
+      if (await waitFor(online, 60)) license(); else await wifi(t.wifiFail);
+    }),
+    button(t.rescan, scan, 'alt'));
+  note(problem);
+  await scan();
+}
+
+function license() {
+  const key = field('text', t.keyLabel);
+  key.maxLength = 120;
+  key.autocapitalize = 'off';
+  key.spellcheck = false;
+  page(5, t.key, t.keySub, key, el('p', t.device + ': ' + info.dev, 'sub'),
+    button(t.unlock, async () => {
+      if (!key.value.trim()) return;
+      const r = await link.send('settings', { lickey: key.value.trim() }, 40000);
+      if (r.error) return note(r.error);
+      stop();
+    }),
+    button(t.skipKey, () => stop(), 'alt'));
+}
+
+function stop() {
+  const region = el('select'), query = field('search', t.stopSub), list = el('div');
+  list.id = 'list';
+  for (const [code, text] of [['de', 'Dresden / Sachsen'], ['bb', 'Berlin / Brandenburg'], ['ch', 'Schweiz'], ['no', 'Norge'], ['be', 'België']]) {
+    const o = el('option', text);
+    o.value = code;
+    region.append(o);
+  }
+  const find = button(t.find, async () => {
+    if (query.value.trim().length < 2) return;
+    list.replaceChildren(el('p', '…', 'sub'));
+    const r = await link.send('search', { q: query.value.trim(), r: region.value === 'de' ? '' : region.value }, 30000);
+    const hits = r.hits || [];
+    list.replaceChildren(...hits.map(h => button(h.name + (h.city ? ', ' + h.city : ''), async () => {
+      const a = await link.send('stop', h);
+      if (a.error) return note(a.error);
+      done();
+    }, 'item')));
+    if (!hits.length) list.replaceChildren(el('p', r.error ? t.err + r.error : t.nothing, 'sub'));
+  });
+  query.onkeydown = e => { if (e.key === 'Enter') find.click(); };
+  page(6, t.stop, t.stopSub, region, query, find, list, button(t.later, () => done(), 'alt'));
+}
+
+async function done() {
+  info = await link.send('hello').catch(() => info);
+  const a = el('a', 'http://' + info.ip);
+  a.href = a.textContent;
+  a.target = '_blank';
+  const p = el('p', null, 'sub');
+  p.append(a, el('br'), 'http://haltestelle.local');
+  page(6, t.done, t.doneSub, p, button(t.another, async () => { await link.close(); port = null; board = null; connect(); }));
+}
+
+welcome();
+</script>
 </body></html>
