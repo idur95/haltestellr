@@ -1,6 +1,6 @@
 {
     "name":  "Haltestellen-Anzeige (Heltec Wireless Paper)",
-    "version":  "4.3",
+    "version":  "5.0",
     "new_install_prompt_erase":  true,
     "builds":  [
                    {
