@@ -1,6 +1,6 @@
 {
     "name":  "Haltestellen-Anzeige (CrowPanel 4.2)",
-    "version":  "4.0",
+    "version":  "5.1",
     "new_install_prompt_erase":  true,
     "builds":  [
                    {
